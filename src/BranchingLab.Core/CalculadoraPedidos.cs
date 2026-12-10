@@ -2,16 +2,26 @@ namespace BranchingLab.Core;
 
 public static class CalculadoraPedidos
 {
-    public static decimal CalcularSubtotal(decimal precioUnitario, int cantidad)
-    {
-        if (cantidad < 0)
-            throw new ArgumentOutOfRangeException(nameof(cantidad), "La cantidad no puede ser negativa.");
 
-        if (precioUnitario < 0)
-            throw new ArgumentOutOfRangeException(nameof(precioUnitario), "El precio unitario no puede ser negativo.");
+    public static decimal CalcularSubtotal(
+        decimal precioUnitario,
+        int cantidad,
+        decimal recargoPorcentaje = 0m)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(precioUnitario);
+
+        ArgumentOutOfRangeException.ThrowIfNegative(cantidad);
+
+        if (recargoPorcentaje < 0 || recargoPorcentaje > 100)
+            throw new ArgumentOutOfRangeException(nameof(recargoPorcentaje));
 
         decimal subtotal = precioUnitario * cantidad;
+        decimal recargo = subtotal * recargoPorcentaje / 100m;
 
-        return Math.Round(subtotal, 2, MidpointRounding.AwayFromZero);
+        return Math.Round(
+            subtotal + recargo,
+            2,
+            MidpointRounding.AwayFromZero);
     }
+
 }
