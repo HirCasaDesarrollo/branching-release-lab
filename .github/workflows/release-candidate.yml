@@ -14,14 +14,18 @@ concurrency:
 
 jobs:
   package:
+    if: ${{ github.event.created == false }}
     name: build-release-candidate
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
 
-      - name: Setup .NET
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
@@ -31,14 +35,29 @@ jobs:
         shell: bash
         run: |
           VERSION="${GITHUB_REF_NAME#release/}"
-          RC_VERSION="${VERSION}-rc.${GITHUB_RUN_NUMBER}"
+
+          BASE_COMMIT="$(git merge-base HEAD origin/main)"
+
+          RC_NUMBER="$(git rev-list --count --first-parent "${BASE_COMMIT}..HEAD")"
+
+          if [ "$RC_NUMBER" -lt 1 ]; then
+            echo "ERROR: No existe una integración para generar RC"
+            exit 1
+          fi
+
+          RC_VERSION="${VERSION}-rc.${RC_NUMBER}"
+
+          echo "RC_VERSION=$RC_VERSION" >> "$GITHUB_ENV"
           echo "rc_version=$RC_VERSION" >> "$GITHUB_OUTPUT"
 
+          echo "Candidato: $RC_VERSION"
+          echo "Commit: $GITHUB_SHA"
+
       - name: Restore
-        run: dotnet restore BranchingLab.slnx
+        run: dotnet restore BranchingLab.slnx -p:PackageVersion=${{ env.RC_VERSION }}
 
       - name: Build
-        run: dotnet build BranchingLab.slnx -c Release --no-restore
+        run: dotnet build BranchingLab.slnx -c Release --no-restore -p:PackageVersion=${{ env.RC_VERSION }}
 
       - name: Test
         run: |
@@ -48,21 +67,17 @@ jobs:
             --results-directory ./TestResults
 
       - name: Empaquetar RC
-        env:
-          RC_VERSION: ${{ steps.version.outputs.rc_version }}
         run: |
           mkdir -p artifacts
           dotnet pack src/BranchingLab.Core/BranchingLab.Core.csproj \
             -c Release --no-build --no-restore \
-            -p:PackageVersion="$RC_VERSION" \
+            -p:PackageVersion=${{ env.RC_VERSION }} \
             -o artifacts
 
       - name: Generar manifiesto
-        env:
-          RC_VERSION: ${{ steps.version.outputs.rc_version }}
         run: |
           {
-            echo "version=$RC_VERSION"
+            echo "version=${{ env.RC_VERSION }}"
             echo "commit=$GITHUB_SHA"
             echo "run_id=$GITHUB_RUN_ID"
             sha256sum artifacts/*.nupkg
@@ -71,7 +86,7 @@ jobs:
       - name: Publicar Release Candidate
         uses: actions/upload-artifact@v6
         with:
-          name: rc-${{ steps.version.outputs.rc_version }}-${{ github.sha }}
+          name: rc-${{ env.RC_VERSION }}-${{ github.sha }}
           path: artifacts/
           if-no-files-found: error
           retention-days: 30

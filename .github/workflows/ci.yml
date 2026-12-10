@@ -1,13 +1,8 @@
 name: CI - .NET 10
 
 on:
-  push:
-    branches:
-      - "tarea/**"
-      - "error/**"
-      - "release/**"
-
   pull_request:
+    types: [opened, synchronize, reopened]
     branches:
       - "release/**"
       - main
