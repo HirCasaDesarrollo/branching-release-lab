@@ -1,0 +1,85 @@
+name: Release Candidate - .NET 10
+
+on:
+  push:
+    branches:
+      - "release/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rc-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: build-release-candidate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Determinar versión RC
+        id: version
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#release/}"
+          RC_VERSION="${VERSION}-rc.${GITHUB_RUN_NUMBER}"
+          echo "rc_version=$RC_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Restore
+        run: dotnet restore BranchingLab.slnx
+
+      - name: Build
+        run: dotnet build BranchingLab.slnx -c Release --no-restore
+
+      - name: Test
+        run: |
+          dotnet test BranchingLab.slnx -c Release \
+            --no-build --no-restore \
+            --logger trx \
+            --results-directory ./TestResults
+
+      - name: Empaquetar RC
+        env:
+          RC_VERSION: ${{ steps.version.outputs.rc_version }}
+        run: |
+          mkdir -p artifacts
+          dotnet pack src/BranchingLab.Core/BranchingLab.Core.csproj \
+            -c Release --no-build --no-restore \
+            -p:PackageVersion="$RC_VERSION" \
+            -o artifacts
+
+      - name: Generar manifiesto
+        env:
+          RC_VERSION: ${{ steps.version.outputs.rc_version }}
+        run: |
+          {
+            echo "version=$RC_VERSION"
+            echo "commit=$GITHUB_SHA"
+            echo "run_id=$GITHUB_RUN_ID"
+            sha256sum artifacts/*.nupkg
+          } > artifacts/manifest.txt
+
+      - name: Publicar Release Candidate
+        uses: actions/upload-artifact@v6
+        with:
+          name: rc-${{ steps.version.outputs.rc_version }}-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar resultados de pruebas
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: rc-tests-${{ github.run_id }}-${{ github.run_attempt }}
+          path: TestResults/
+          if-no-files-found: ignore

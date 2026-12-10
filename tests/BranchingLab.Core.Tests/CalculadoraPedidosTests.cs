@@ -1,0 +1,33 @@
+
+using BranchingLab.Core;
+using Xunit;
+
+namespace BranchingLab.Core.Tests;
+
+public class CalculadoraPedidosTests
+{
+    [Fact]
+    public void CalcularSubtotal_ValoresValidos_RetornaTotal()
+    {
+        var resultado =
+            CalculadoraPedidos.CalcularSubtotal(125m, 2);
+
+        Assert.Equal(250m, resultado);
+    }
+
+    [Fact]
+    public void CalcularSubtotal_CantidadCero_RetornaCero()
+    {
+        var resultado =
+            CalculadoraPedidos.CalcularSubtotal(125m, 0);
+
+        Assert.Equal(0m, resultado);
+    }
+
+    [Fact]
+    public void CalcularSubtotal_PrecioNegativo_LanzaExcepcion()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CalculadoraPedidos.CalcularSubtotal(-10m, 2));
+    }
+}
