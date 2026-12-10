@@ -61,4 +61,26 @@ public class CalculadoraPedidosTests
                 descuentoPorcentaje: 101m));
     }
 
+
+    [Fact]
+    public void CalcularSubtotal_ConRecargo_AplicaPorcentaje()
+    {
+        var resultado = CalculadoraPedidos.CalcularSubtotal(
+            100m,
+            2,
+            recargoPorcentaje: 15m);
+
+        Assert.Equal(230m, resultado);
+    }
+
+    [Fact]
+    public void CalcularSubtotal_RecargoInvalido_LanzaExcepcion()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CalculadoraPedidos.CalcularSubtotal(
+                100m,
+                1,
+                recargoPorcentaje: 101m));
+    }
+
 }
