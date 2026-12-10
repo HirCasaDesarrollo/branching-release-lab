@@ -10,6 +10,8 @@ public static class CalculadoraPedidos
         if (precioUnitario < 0)
             throw new ArgumentOutOfRangeException(nameof(precioUnitario), "El precio unitario no puede ser negativo.");
 
-        return precioUnitario * cantidad;
+        decimal subtotal = precioUnitario * cantidad;
+
+        return Math.Round(subtotal, 2, MidpointRounding.AwayFromZero);
     }
 }
