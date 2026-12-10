@@ -30,4 +30,14 @@ public class CalculadoraPedidosTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             CalculadoraPedidos.CalcularSubtotal(-10m, 2));
     }
+
+    [Fact]
+    public void CalcularSubtotal_Decimales_RedondeaADosPosiciones()
+    {
+        var resultado =
+            CalculadoraPedidos.CalcularSubtotal(10.005m, 1);
+
+        Assert.Equal(10.01m, resultado);
+    }
+
 }
