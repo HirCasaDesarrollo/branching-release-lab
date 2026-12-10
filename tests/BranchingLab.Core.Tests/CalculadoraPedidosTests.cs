@@ -40,4 +40,47 @@ public class CalculadoraPedidosTests
         Assert.Equal(10.01m, resultado);
     }
 
+    [Fact]
+    public void CalcularSubtotal_ConDescuento_AplicaPorcentaje()
+    {
+        var resultado = CalculadoraPedidos.CalcularSubtotal(
+            100m,
+            2,
+            descuentoPorcentaje: 10m);
+
+        Assert.Equal(180m, resultado);
+    }
+
+    [Fact]
+    public void CalcularSubtotal_DescuentoInvalido_LanzaExcepcion()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CalculadoraPedidos.CalcularSubtotal(
+                100m,
+                1,
+                descuentoPorcentaje: 101m));
+    }
+
+
+    [Fact]
+    public void CalcularSubtotal_ConRecargo_AplicaPorcentaje()
+    {
+        var resultado = CalculadoraPedidos.CalcularSubtotal(
+            100m,
+            2,
+            recargoPorcentaje: 15m);
+
+        Assert.Equal(230m, resultado);
+    }
+
+    [Fact]
+    public void CalcularSubtotal_RecargoInvalido_LanzaExcepcion()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CalculadoraPedidos.CalcularSubtotal(
+                100m,
+                1,
+                recargoPorcentaje: 101m));
+    }
+
 }
