@@ -7,6 +7,6 @@ public static class CalculadoraEnvios
         if (subtotal < 0m)
             throw new ArgumentException(nameof(subtotal));
 
-        return subtotal > 500m ? 0m : 79m;
+        return subtotal >= 500m ? 0m : 79m;
     }
 }
