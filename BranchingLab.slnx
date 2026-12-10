@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BranchingLab.Core/BranchingLab.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BranchingLab.Core.Tests/BranchingLab.Core.Tests.csproj" />
+  </Folder>
+</Solution>
